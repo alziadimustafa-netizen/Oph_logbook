@@ -2318,19 +2318,7 @@
             appState.profile[arrName].splice(idx, 1);
             persistState();
             renderProfile();
-          }
-        } else if (action === 'open-pdf-preview') {
-          document.getElementById('pdf-export-container').innerHTML = buildOfficialPdfHtml();
-          showModal('pdf-preview-modal');
-          if (window.html2pdf) {
-            window.html2pdf().set(opt).from(element).save().then(function() {
-              btn.textContent = origText;
-              btn.disabled = false;
-            }).catch(function() {
-              btn.textContent = origText;
-              btn.disabled = false;
               window.print();
-            });
           } else {
             btn.textContent = origText;
             btn.disabled = false;
