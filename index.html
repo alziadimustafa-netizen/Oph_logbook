@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Iraqi Board of Medical Specialties — Ophthalmology Logbook (2025)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁️</text></svg>" />
   <!-- Tailwind CSS (Non-blocking with graceful fallback styles) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- html2pdf.js (Deferred so it never blocks initial render) -->
@@ -17,7 +18,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
       -webkit-font-smoothing: antialiased;
@@ -257,7 +258,7 @@
           <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shrink-0">☁️</div>
           <div>
             <h3 class="text-sm font-bold text-slate-900">Personal Cloud Database (Google Drive Sync)</h3>
-            <p id="profile-drive-summary" class="text-xs text-slate-600 mt-0.5">Not connected yet. Sign in with your Gmail to auto-sync <code>Iraqi_Board_Oph_Logbook_DB.json</code> privately to your own Google Drive.</p>
+            <p id="profile-drive-summary" class="text-xs text-slate-600 mt-0.5">Not connected yet. Sign in with your Gmail to auto-sync <code>Iraqi_Board_Oph_Logbook_DB.json</code> &amp; PDF privately to your own Google Drive.</p>
           </div>
         </div>
         <button type="button" data-action="open-drive-modal" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm shrink-0 cursor-pointer">
@@ -461,7 +462,7 @@
           <span class="text-2xl">☁️</span>
           <div>
             <h3 class="text-lg font-bold text-slate-900">Google Drive Sync — Private User Database</h3>
-            <p class="text-xs text-slate-500">Two-Way Auto-Sync • File: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">Iraqi_Board_Oph_Logbook_DB.json</code></p>
+            <p class="text-xs text-slate-500">Two-Way Auto-Sync • Files: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">Iraqi_Board_Oph_Logbook_DB.json</code> &amp; <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">Iraqi_Board_Oph_Logbook.pdf</code></p>
           </div>
         </div>
         <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
@@ -473,14 +474,14 @@
           <div>
             <div class="text-xs font-semibold uppercase text-slate-500">Sync Status</div>
             <div id="drive-modal-status" class="text-sm font-bold text-slate-800 mt-0.5">Disconnected (Local Mode)</div>
-            <div id="drive-user-info" class="text-xs text-slate-500 mt-0.5">Sign in with your Gmail to create/sync your private database file in Google Drive.</div>
+            <div id="drive-user-info" class="text-xs text-slate-500 mt-0.5">Sign in with your Gmail to create/sync your private database &amp; PDF in Google Drive.</div>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="btn-google-signin" data-action="google-signin" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 cursor-pointer">
               <span>🔑 Sign in with Google (Gmail)</span>
             </button>
             <button type="button" id="btn-drive-sync-now" data-action="drive-sync-now" class="hidden px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm cursor-pointer">
-              🔄 Sync Now
+              🔄 Sync Now (Data + PDF)
             </button>
             <button type="button" id="btn-google-signout" data-action="google-signout" class="hidden px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg cursor-pointer">
               Sign Out
@@ -500,7 +501,7 @@
           </button>
         </div>
         <p class="text-[11px] text-slate-500">
-          Security Scope: <code class="bg-slate-100 px-1 rounded">https://www.googleapis.com/auth/drive.file</code> — The app can <strong>only</strong> access the single file it creates (<code class="bg-slate-100 px-1 rounded">Iraqi_Board_Oph_Logbook_DB.json</code>) and cannot see any other files in your Drive.
+          Security Scope: <code class="bg-slate-100 px-1 rounded">https://www.googleapis.com/auth/drive.file</code> — The app can <strong>only</strong> access the files it creates (<code class="bg-slate-100 px-1 rounded">Iraqi_Board_Oph_Logbook_DB.json</code> and <code class="bg-slate-100 px-1 rounded">Iraqi_Board_Oph_Logbook.pdf</code>) and cannot see any other files in your Drive.
         </p>
       </div>
 
@@ -725,6 +726,7 @@
       // =========================================================================
 
       const DRIVE_DB_FILENAME = 'Iraqi_Board_Oph_Logbook_DB.json';
+      const DRIVE_PDF_FILENAME = 'Iraqi_Board_Oph_Logbook.pdf';
       const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
       const CLIENT_ID_STORAGE_KEY = 'iraqi_board_google_client_id';
       const STORAGE_KEY = 'iraqi_board_oph_logbook_2025_v6';
@@ -918,10 +920,10 @@
             modalStatus.className = 'text-sm font-bold text-emerald-700 mt-0.5';
           }
           if (userInfo) {
-            userInfo.textContent = 'Signed in as: ' + (googleUserEmail || 'Google Account') + ' • Database: ' + DRIVE_DB_FILENAME;
+            userInfo.textContent = 'Signed in as: ' + (googleUserEmail || 'Google Account') + ' • Files: ' + DRIVE_DB_FILENAME + ' & ' + DRIVE_PDF_FILENAME;
           }
           if (profileSummary) {
-            profileSummary.innerHTML = 'Connected as <strong>' + escapeHtml(googleUserEmail || 'Google User') + '</strong>. Auto-syncing <code>' + DRIVE_DB_FILENAME + '</code> in background.';
+            profileSummary.innerHTML = 'Connected as <strong>' + escapeHtml(googleUserEmail || 'Google User') + '</strong>. Auto-syncing <code>' + DRIVE_DB_FILENAME + '</code> in background (tap Sync Now to update PDF).';
           }
           if (btnSignIn) btnSignIn.classList.add('hidden');
           if (btnSyncNow) btnSyncNow.classList.remove('hidden');
@@ -936,10 +938,10 @@
             modalStatus.className = 'text-sm font-bold text-slate-800 mt-0.5';
           }
           if (userInfo) {
-            userInfo.textContent = 'Sign in with your Gmail to create/sync your private database file in Google Drive.';
+            userInfo.textContent = 'Sign in with your Gmail to create/sync your private database & PDF in Google Drive.';
           }
           if (profileSummary) {
-            profileSummary.innerHTML = 'Not connected yet. Sign in with your Gmail to auto-sync <code>' + DRIVE_DB_FILENAME + '</code> privately to your own Google Drive.';
+            profileSummary.innerHTML = 'Not connected yet. Sign in with your Gmail to auto-sync <code>' + DRIVE_DB_FILENAME + '</code> &amp; PDF privately to your own Google Drive.';
           }
           if (btnSignIn) btnSignIn.classList.remove('hidden');
           if (btnSyncNow) btnSyncNow.classList.add('hidden');
@@ -1015,6 +1017,93 @@
         const result = await res.json();
         if (result && result.id) driveFileId = result.id;
         return result;
+      }
+
+      async function generateLogbookPdfDoc(onProgress) {
+        if (!window.html2pdf) throw new Error('html2pdf library not loaded yet');
+
+        const previewModal = document.getElementById('pdf-preview-modal');
+        const container = document.getElementById('pdf-export-container');
+        const existingPages = container ? Array.from(container.querySelectorAll('.pdf-page')) : [];
+        const isPreviewOpen = previewModal && !previewModal.classList.contains('hidden') && existingPages.length > 0;
+
+        let tempWrapper = null;
+        let pages = existingPages;
+
+        if (isPreviewOpen) {
+          const scrollParent = container.parentElement;
+          if (scrollParent) scrollParent.scrollTop = 0;
+        } else {
+          tempWrapper = document.createElement('div');
+          tempWrapper.style.cssText = 'position:fixed;top:0;left:0;width:210mm;background:#ffffff;color:#000000;font-family:"Times New Roman",Times,serif;z-index:-9999;pointer-events:none;';
+          tempWrapper.innerHTML = buildOfficialPdfHtml();
+          document.body.appendChild(tempWrapper);
+          pages = Array.from(tempWrapper.querySelectorAll('.pdf-page'));
+        }
+
+        try {
+          if (!pages.length) throw new Error('No PDF pages found');
+          const opt = {
+            margin: 0,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          };
+
+          if (onProgress) onProgress(1, pages.length);
+          const worker = window.html2pdf().set(opt).from(pages[0]).toPdf();
+          const pdf = await worker.get('pdf');
+
+          for (let i = 1; i < pages.length; i++) {
+            if (onProgress) onProgress(i + 1, pages.length);
+            const canvas = await window.html2pdf().set(opt).from(pages[i]).toCanvas().get('canvas');
+            const imgData = canvas.toDataURL('image/jpeg', 0.98);
+            pdf.addPage('a4', 'portrait');
+            pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+          }
+
+          return pdf;
+        } finally {
+          if (tempWrapper) tempWrapper.remove();
+        }
+      }
+
+      async function findDrivePdfFile() {
+        const q = encodeURIComponent("name = '" + DRIVE_PDF_FILENAME + "' and trashed = false");
+        const url = 'https://www.googleapis.com/drive/v3/files?q=' + q + '&spaces=drive&fields=files(id,name,modifiedTime)';
+        const res = await fetch(url, {
+          headers: { Authorization: 'Bearer ' + googleAccessToken }
+        });
+        if (!res.ok) throw new Error('Drive PDF search failed (' + res.status + ')');
+        const data = await res.json();
+        return (data.files && data.files.length > 0) ? data.files[0].id : null;
+      }
+
+      async function syncDrivePdfFile(onProgress) {
+        if (!googleAccessToken) return null;
+        const pdf = await generateLogbookPdfDoc(onProgress);
+        const pdfBlob = pdf.output('blob');
+        const existingId = await findDrivePdfFile();
+
+        const metadata = {
+          name: DRIVE_PDF_FILENAME,
+          mimeType: 'application/pdf'
+        };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', pdfBlob);
+
+        const url = existingId
+          ? 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(existingId) + '?uploadType=multipart'
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+        const res = await fetch(url, {
+          method: existingId ? 'PATCH' : 'POST',
+          headers: { Authorization: 'Bearer ' + googleAccessToken },
+          body: form
+        });
+        if (!res.ok) throw new Error('Drive PDF upload failed (' + res.status + ')');
+        return await res.json();
       }
 
       async function twoWayCloudSync(isInitialConnect) {
@@ -1467,7 +1556,7 @@
           row.innerHTML = `
             <input type="text" data-array="hospitals" data-idx="${idx}" data-field="date" value="${escapeHtml(h.date)}" placeholder="Date (e.g. 2025 - 2026)" class="col-span-4 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
             <input type="text" data-array="hospitals" data-idx="${idx}" data-field="hospital" value="${escapeHtml(h.hospital)}" placeholder="Hospital Name" class="col-span-7 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-            <button type="button" data-action="del-array-row" data-array="hospitals" data-idx="${idx}" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center cursor-pointer">✕</button>
+            <button type="button" data-action="del-array-row" data-array="hospitals" data-idx="${idx}" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center cursor-pointer">&times;</button>
           `;
           hospList.appendChild(row);
         });
@@ -1480,7 +1569,7 @@
           row.innerHTML = `
             <input type="date" data-array="vacations" data-idx="${idx}" data-field="from" value="${escapeHtml(v.from)}" class="col-span-5 px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
             <input type="date" data-array="vacations" data-idx="${idx}" data-field="to" value="${escapeHtml(v.to)}" class="col-span-5 px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
-            <button type="button" data-action="del-array-row" data-array="vacations" data-idx="${idx}" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center cursor-pointer">✕</button>
+            <button type="button" data-action="del-array-row" data-array="vacations" data-idx="${idx}" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center cursor-pointer">&times;</button>
           `;
           vacList.appendChild(row);
         });
@@ -1493,7 +1582,7 @@
           row.innerHTML = `
             <input type="date" data-array="sickLeaves" data-idx="${idx}" data-field="from" value="${escapeHtml(s.from)}" class="col-span-5 px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
             <input type="date" data-array="sickLeaves" data-idx="${idx}" data-field="to" value="${escapeHtml(s.to)}" class="col-span-5 px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
-            <button type="button" data-action="del-array-row" data-array="sickLeaves" data-idx="${idx}" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center cursor-pointer">✕</button>
+            <button type="button" data-action="del-array-row" data-array="sickLeaves" data-idx="${idx}" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-center cursor-pointer">&times;</button>
           `;
           sickList.appendChild(row);
         });
@@ -2099,7 +2188,7 @@
       }
 
       // Global Event Delegation
-      document.addEventListener('click', function(e) {
+      document.addEventListener('click', async function(e) {
         // Tab Switching
         const tabBtn = e.target.closest('[data-tab]');
         if (tabBtn) {
@@ -2148,7 +2237,23 @@
         } else if (action === 'google-signin') {
           startGoogleSignIn();
         } else if (action === 'drive-sync-now') {
-          twoWayCloudSync(false);
+          const origText = actionBtn.innerHTML;
+          try {
+            actionBtn.disabled = true;
+            actionBtn.textContent = 'Syncing Data...';
+            await twoWayCloudSync(false);
+            if (googleAccessToken) {
+              await syncDrivePdfFile(function(curr, total) {
+                actionBtn.textContent = `Uploading PDF (${curr}/${total})...`;
+              });
+              setDriveLog('Synced JSON database & updated "' + DRIVE_PDF_FILENAME + '" in Google Drive (' + new Date().toLocaleTimeString() + ').', false);
+            }
+          } catch (err) {
+            setDriveLog('Sync error: ' + err.message, true);
+          } finally {
+            actionBtn.disabled = false;
+            actionBtn.innerHTML = origText;
+          }
         } else if (action === 'google-signout') {
           if (googleAccessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
             try { window.google.accounts.oauth2.revoke(googleAccessToken); } catch (err) {}
@@ -2318,11 +2423,26 @@
             appState.profile[arrName].splice(idx, 1);
             persistState();
             renderProfile();
-              window.print();
-          } else {
-            btn.textContent = origText;
-            btn.disabled = false;
+          }
+        } else if (action === 'open-pdf-preview') {
+          const container = document.getElementById('pdf-export-container');
+          if (container) container.innerHTML = buildOfficialPdfHtml();
+          showModal('pdf-preview-modal');
+        } else if (action === 'download-pdf-file') {
+          const origText = actionBtn.innerHTML;
+          try {
+            actionBtn.disabled = true;
+            actionBtn.textContent = 'Generating PDF...';
+            const pdf = await generateLogbookPdfDoc(function(curr, total) {
+              actionBtn.textContent = `Generating PDF (${curr}/${total})...`;
+            });
+            pdf.save('Iraqi_Board_Ophthalmology_Logbook_2025.pdf');
+          } catch (err) {
+            console.error('PDF export failed:', err);
             window.print();
+          } finally {
+            actionBtn.disabled = false;
+            actionBtn.innerHTML = origText;
           }
         } else if (action === 'print-pdf') {
           window.print();
