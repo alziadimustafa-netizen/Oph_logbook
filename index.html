@@ -2322,19 +2322,6 @@
         } else if (action === 'open-pdf-preview') {
           document.getElementById('pdf-export-container').innerHTML = buildOfficialPdfHtml();
           showModal('pdf-preview-modal');
-        } else if (action === 'download-pdf-file') {
-          const btn = document.getElementById('btn-download-pdf');
-          const origText = btn.textContent;
-          btn.textContent = '⏳ Generating PDF...';
-          btn.disabled = true;
-          const element = document.getElementById('pdf-export-container');
-          const opt = {
-            margin: 0,
-            filename: 'Iraqi_Board_Ophthalmology_Logbook_2025.pdf',
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-          };
           if (window.html2pdf) {
             window.html2pdf().set(opt).from(element).save().then(function() {
               btn.textContent = origText;
